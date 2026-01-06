@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bidirectional Visual Interfaces: Research Report</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Stone & Sage (Warm Neutrals) -->
+    <!-- Application Structure Plan: 
+         1. Hero Section: Direct Statement of the Research Question (User Prompt).
+         2. Concept Selector: Toggle between "Prosthetic Vision" (Input) and "Neural Monitoring" (Output).
+         3. Interactive Simulation: A unified Canvas visualizer that demonstrates "Resolution" (Input) vs "Decoding Fidelity" (Output) using a pixelation effect controlled by a slider. This answers "What will they see?"
+         4. Process Flow: HTML/CSS diagram showing the signal path for the active mode.
+         5. Quantitative Analysis: Dynamic Chart.js visualizations showing projected tech growth (Resolution vs. Time, Latency vs. Bandwidth).
+         6. Synthesis/Conclusion: Textual summary of feasibility.
+         Rationale: This structure allows the user to explore the two distinct directions of the prompt (sending signals IN vs. reading signals OUT) while sharing a common visualization engine to understand the limitations (resolution/clarity). 
+    -->
+    <!-- Visualization & Content Choices:
+         1. Goal: Visualize "Seeing". Method: Custom HTML5 Canvas "Pixelator". Interaction: Slider. Justification: Shows the effect of bandwidth on vision restoration/decoding without needing external images.
+         2. Goal: Compare Growth. Method: Chart.js Line Chart. Interaction: Updates data based on "Mode" (Input vs Output). Justification: Standard way to show technological projection.
+         3. Goal: Explain Process. Method: Flexbox Flowchart with CSS styling. Interaction: Static visual aid. Justification: Clearer than text for signal paths. NO SVG/Mermaid.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        stone: {
+                            50: '#fafaf9',
+                            100: '#f5f5f4',
+                            200: '#e7e5e4',
+                            300: '#d6d3d1',
+                            600: '#57534e',
+                            800: '#292524',
+                            900: '#1c1917',
+                        },
+                        sage: {
+                            100: '#eef3ef',
+                            200: '#dbe7dd',
+                            500: '#84a98c',
+                            700: '#52796f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #fafaf9; /* stone-50 */
+            color: #292524; /* stone-800 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        .card {
+            background-color: white;
+            border: 1px solid #e7e5e4; /* stone-200 */
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        /* Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none; 
+            background: transparent; 
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #52796f; /* sage-700 */
+            cursor: pointer;
+            margin-top: -8px; 
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #d6d3d1; /* stone-300 */
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Header / Hero -->
+    <header class="bg-white border-b border-stone-200 py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto text-center">
+            <h1 class="text-3xl md:text-4xl font-serif font-bold text-stone-900 mb-4">Neural-Visual Interface Research</h1>
+            <p class="text-lg md:text-xl text-stone-600 max-w-3xl mx-auto font-light leading-relaxed">
+                Future Possibilities of Visual Prosthetics & Monitoring Systems
+            </p>
+            <div class="mt-6 flex justify-center space-x-2">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-sage-100 text-sage-700">Bio-Digital Convergence</span>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-stone-100 text-stone-600">Prosthetics</span>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-stone-100 text-stone-600">Neuro-Imaging</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12 max-w-6xl">
+
+        <!-- Introduction Section -->
+        <section>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h2 class="text-2xl font-serif font-bold text-stone-800 mb-3">Project Overview</h2>
+                    <p class="text-stone-600 mb-4 leading-relaxed">
+                        This interactive report explores the feasibility of bidirectional communication between the human visual cortex and digital devices. We analyze two distinct pathways:
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <span class="flex-shrink-0 h-6 w-6 rounded-full bg-sage-200 flex items-center justify-center text-sage-700 font-bold text-sm mr-3">A</span>
+                            <div>
+                                <strong class="text-stone-900">Input Pathway (Camera &rarr; Brain):</strong> 
+                                Bypassing damaged eyes to send digital video signals directly to the visual cortex, creating "bionic sight."
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="flex-shrink-0 h-6 w-6 rounded-full bg-stone-300 flex items-center justify-center text-stone-700 font-bold text-sm mr-3">B</span>
+                            <div>
+                                <strong class="text-stone-900">Output Pathway (Eye &rarr; Monitor):</strong> 
+                                Tapping into the optic nerve to visualize what a patient is seeing on a screen for accurate diagnosis.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card p-6 bg-stone-50 border-stone-200">
+                    <h3 class="text-sm font-bold text-stone-500 uppercase tracking-wider mb-2">Technological Readiness</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-stone-700">Retinal Implants (Input)</span>
+                                <span class="font-bold text-sage-700">45%</span>
+                            </div>
+                            <div class="w-full bg-stone-200 rounded-full h-2">
+                                <div class="bg-sage-500 h-2 rounded-full" style="width: 45%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-stone-700">Cortical Stimulation (Input)</span>
+                                <span class="font-bold text-sage-700">30%</span>
+                            </div>
+                            <div class="w-full bg-stone-200 rounded-full h-2">
+                                <div class="bg-sage-500 h-2 rounded-full" style="width: 30%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-stone-700">Neural Decoding (Output)</span>
+                                <span class="font-bold text-sage-700">20%</span>
+                            </div>
+                            <div class="w-full bg-stone-200 rounded-full h-2">
+                                <div class="bg-sage-500 h-2 rounded-full" style="width: 20%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-4 italic">Estimated feasibility based on current neuro-tech trajectory (2025-2040).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Core: The Visualizer -->
+        <section class="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
+            <div class="border-b border-stone-200 bg-stone-50 p-4 flex flex-wrap gap-4 justify-between items-center">
+                <h2 class="text-xl font-bold text-stone-800">Visual Signal Simulator</h2>
+                
+                <!-- Mode Toggle -->
+                <div class="inline-flex rounded-md shadow-sm" role="group">
+                    <button type="button" id="btn-input" onclick="setMode('input')" class="px-4 py-2 text-sm font-medium bg-white border border-stone-300 rounded-l-lg hover:bg-stone-50 text-sage-700 z-10 ring-1 ring-sage-500">
+                        Camera &rarr; Brain
+                    </button>
+                    <button type="button" id="btn-output" onclick="setMode('output')" class="px-4 py-2 text-sm font-medium bg-white border border-t border-b border-r border-stone-300 rounded-r-lg hover:bg-stone-50 text-stone-700">
+                        Eye &rarr; Monitor
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-stone-200">
+                
+                <!-- Controls & Context Column -->
+                <div class="p-6 space-y-6">
+                    <div>
+                        <h3 id="mode-title" class="text-lg font-bold text-stone-900 mb-2">Bionic Vision Restoration</h3>
+                        <p id="mode-desc" class="text-sm text-stone-600 mb-4">
+                            Simulating the visual experience of a blind patient using a camera-to-brain interface. The main constraint is the number of electrodes (pixels) stimulating the visual cortex.
+                        </p>
+                    </div>
+
+                    <!-- Flow Diagram -->
+                    <div class="bg-stone-50 p-4 rounded-lg border border-stone-200">
+                        <h4 class="text-xs font-bold text-stone-500 uppercase mb-3">Signal Path</h4>
+                        <div id="flow-diagram" class="flex flex-col space-y-2 items-center text-sm font-medium text-stone-700">
+                            <!-- Dynamic Content populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Slider Control -->
+                    <div>
+                        <label for="fidelity-slider" class="block text-sm font-medium text-stone-700 mb-2">
+                            Signal Fidelity / Electrode Count
+                        </label>
+                        <input type="range" id="fidelity-slider" min="5" max="100" value="20" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer">
+                        <div class="flex justify-between text-xs text-stone-500 mt-2">
+                            <span>Low Res (Current Tech)</span>
+                            <span>High Res (Future)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Canvas Column -->
+                <div class="col-span-2 bg-stone-900 p-6 flex flex-col items-center justify-center relative min-h-[400px]">
+                    <div class="chart-container" style="height: 300px; max-width: 300px;">
+                        <canvas id="simCanvas" width="300" height="300" class="border-2 border-stone-700 rounded-lg shadow-2xl mx-auto"></canvas>
+                    </div>
+                    <p class="text-stone-400 text-sm mt-4 text-center max-w-md">
+                        <span class="font-bold text-white">Visual Output:</span> 
+                        <span id="canvas-caption">Simulated Phosphene Vision (20x20 Grid).</span>
+                        <br>
+                        <span class="text-xs italic opacity-75">Move the slider to simulate technological advancement.</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Analysis Section -->
+        <section>
+            <div class="mb-6">
+                <h2 class="text-2xl font-serif font-bold text-stone-800">Projected Timeline & Capabilities</h2>
+                <p class="text-stone-600 mt-2">
+                    Research suggests a logarithmic growth in neural interface bandwidth. 
+                    While current tech (2025) allows for basic light/dark perception or vague shapes, 
+                    future milestones aim for facial recognition capabilities.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Chart 1: Resolution Growth -->
+                <div class="card p-6">
+                    <h3 class="text-lg font-bold text-stone-800 mb-4">Effective Resolution (Pixels)</h3>
+                    <div class="chart-container">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-3">
+                        *Note: Approx. 600-1000 pixels are required for reading large text. 
+                        Human vision is equivalent to millions of pixels.
+                    </p>
+                </div>
+
+                <!-- Chart 2: Diagnostic Utility -->
+                <div class="card p-6">
+                    <h3 class="text-lg font-bold text-stone-800 mb-4">Diagnostic Accuracy Potential</h3>
+                    <div class="chart-container">
+                        <canvas id="utilityChart"></canvas>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-3">
+                        Comparing traditional verbal diagnosis vs. direct neural monitoring 
+                        (Eye-to-Monitor) for detecting visual field loss.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Challenges Grid -->
+        <section class="bg-sage-100 rounded-xl p-8 border border-sage-200">
+            <h2 class="text-2xl font-serif font-bold text-stone-800 mb-6 text-center">Core Research Challenges</h2>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <div class="text-2xl mb-2">🧠</div>
+                    <h3 class="font-bold text-stone-800 mb-2">Neural Plasticity</h3>
+                    <p class="text-sm text-stone-600">
+                        The brain must learn to interpret electrical signals from a camera as "sight." This training process is time-consuming and varies by patient age.
+                    </p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <div class="text-2xl mb-2">⚡</div>
+                    <h3 class="font-bold text-stone-800 mb-2">Heat & Power</h3>
+                    <p class="text-sm text-stone-600">
+                        Implanting wireless transmitters generates heat. The brain is extremely sensitive; temperature increases >1°C can cause tissue damage.
+                    </p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <div class="text-2xl mb-2">📡</div>
+                    <h3 class="font-bold text-stone-800 mb-2">Bandwidth Limits</h3>
+                    <p class="text-sm text-stone-600">
+                        The optic nerve transmits megabits of data. Current wireless interfaces operate in kilobits. Compression algorithms are critical for "Eye-to-Monitor" tech.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-100 border-t border-stone-200 mt-12 py-8">
+        <div class="max-w-6xl mx-auto px-4 text-center text-stone-500 text-sm">
+            <p class="font-serif italic mb-2">"Connecting the natural eye to a monitor... for better diagnosis."</p>
+            <p>&copy; 2035 Future Vision Research Institute. Concept Visualization.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State Management ---
+        const state = {
+            mode: 'input', // 'input' (Camera->Brain) or 'output' (Eye->Monitor)
+            fidelity: 20   // Slider value (5-100)
+        };
+
+        // --- Data Definitions ---
+        const modeData = {
+            input: {
+                title: "Bionic Vision Restoration",
+                desc: "Simulating the visual experience of a blind patient using a camera-to-brain interface. The image on the right represents the phosphene (light spot) pattern generated by stimulating the visual cortex.",
+                flow: [
+                    { icon: "📷", label: "External Camera" },
+                    { icon: "⬇️", label: "Digital Processing" },
+                    { icon: "🧠", label: "Visual Cortex Implant" },
+                    { icon: "⬇️", label: "Perception" }
+                ],
+                chartColor: '#52796f', // Sage
+                captionPrefix: "Simulated Phosphene Vision"
+            },
+            output: {
+                title: "Neural Diagnostic Monitoring",
+                desc: "Reconstructing what a patient sees by decoding signals from the optic nerve. This helps diagnose glaucoma, retinal detachment, or cortical blindness by 'seeing' the patient's errors.",
+                flow: [
+                    { icon: "👁️", label: "Human Eye" },
+                    { icon: "⬇️", label: "Optic Nerve Cuff" },
+                    { icon: "💻", label: "AI Decoder" },
+                    { icon: "🖥️", label: "Monitor Display" }
+                ],
+                chartColor: '#57534e', // Stone
+                captionPrefix: "Reconstructed Monitor Output"
+            }
+        };
+
+        // --- DOM Elements ---
+        const slider = document.getElementById('fidelity-slider');
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const btnInput = document.getElementById('btn-input');
+        const btnOutput = document.getElementById('btn-output');
+        const modeTitle = document.getElementById('mode-title');
+        const modeDesc = document.getElementById('mode-desc');
+        const flowContainer = document.getElementById('flow-diagram');
+        const canvasCaption = document.getElementById('canvas-caption');
+
+        // --- Chart.js Instances ---
+        let growthChartInstance = null;
+        let utilityChartInstance = null;
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            updateUI();
+            drawSimulation();
+
+            // Event Listeners
+            slider.addEventListener('input', (e) => {
+                state.fidelity = parseInt(e.target.value);
+                drawSimulation();
+                updateCaption();
+            });
+        });
+
+        // --- Core Functions ---
+
+        function setMode(newMode) {
+            state.mode = newMode;
+            
+            // Toggle Button Styles
+            if (newMode === 'input') {
+                btnInput.classList.add('text-sage-700', 'z-10', 'ring-1', 'ring-sage-500');
+                btnInput.classList.remove('text-stone-700');
+                btnOutput.classList.remove('text-sage-700', 'z-10', 'ring-1', 'ring-sage-500');
+                btnOutput.classList.add('text-stone-700');
+            } else {
+                btnOutput.classList.add('text-sage-700', 'z-10', 'ring-1', 'ring-sage-500');
+                btnOutput.classList.remove('text-stone-700');
+                btnInput.classList.remove('text-sage-700', 'z-10', 'ring-1', 'ring-sage-500');
+                btnInput.classList.add('text-stone-700');
+            }
+
+            updateUI();
+            drawSimulation(); // Redraw canvas (might change color/style)
+            updateCharts();
+        }
+
+        function updateUI() {
+            const data = modeData[state.mode];
+            
+            // Update Text
+            modeTitle.textContent = data.title;
+            modeDesc.textContent = data.desc;
+            updateCaption();
+
+            // Update Flow Diagram
+            flowContainer.innerHTML = '';
+            data.flow.forEach(step => {
+                const div = document.createElement('div');
+                div.className = "flex flex-col items-center bg-white p-2 rounded shadow-sm w-full border border-stone-100";
+                div.innerHTML = `<span class="text-xl mb-1">${step.icon}</span><span class="text-xs font-bold uppercase tracking-wide">${step.label}</span>`;
+                flowContainer.appendChild(div);
+            });
+        }
+
+        function updateCaption() {
+            const gridCount = Math.floor(state.fidelity / 2); // simplistic mapping
+            canvasCaption.textContent = `${modeData[state.mode].captionPrefix} (Grid Density: ${gridCount}x${gridCount})`;
+        }
+
+        // --- Canvas Visualization Logic ---
+        function drawSimulation() {
+            // Clear canvas
+            ctx.fillStyle = "#000";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Based on fidelity slider (5 to 100), determine "pixel" size
+            // Low fidelity = large blocks (pixelated). High fidelity = small blocks.
+            // Map 5-100 to block size: 5 -> 60px blocks, 100 -> 3px blocks
+            const blocksPerSide = Math.max(4, Math.floor(state.fidelity)); 
+            const blockSize = canvas.width / blocksPerSide;
+
+            // Draw a "scene" (A simple house/tree shape)
+            // We iterate through the grid. If the center of the grid cell falls within our mathematical shape definition, we light it up.
+            
+            for (let y = 0; y < blocksPerSide; y++) {
+                for (let x = 0; x < blocksPerSide; x++) {
+                    const cx = (x * blockSize) + (blockSize / 2);
+                    const cy = (y * blockSize) + (blockSize / 2);
+
+                    // Shape Logic: A simple abstract "Face" or "Object"
+                    // Circle (Head)
+                    const distFromCenter = Math.sqrt(Math.pow(cx - 150, 2) + Math.pow(cy - 120, 2));
+                    const isHead = distFromCenter < 60;
+                    
+                    // Rectangle (Body)
+                    const isBody = (cx > 90 && cx < 210 && cy > 180 && cy < 300);
+
+                    // Should we light this pixel?
+                    if (isHead || isBody) {
+                        // Color depends on mode
+                        if (state.mode === 'input') {
+                            // Phosphene style: glowing white dots
+                            ctx.fillStyle = `rgba(255, 255, 255, ${0.5 + Math.random()*0.5})`;
+                            // Draw circle for phosphene look
+                            ctx.beginPath();
+                            ctx.arc(cx, cy, blockSize * 0.4, 0, 2 * Math.PI);
+                            ctx.fill();
+                        } else {
+                            // Monitor style: Digital blocks (green/digital look)
+                            ctx.fillStyle = `rgba(100, 255, 100, 0.9)`;
+                            ctx.fillRect(x * blockSize + 1, y * blockSize + 1, blockSize - 2, blockSize - 2);
+                        }
+                    } else {
+                        // Background noise (visual static)
+                        if (Math.random() > 0.95) {
+                            ctx.fillStyle = "rgba(255,255,255,0.1)";
+                            ctx.fillRect(x * blockSize, y * blockSize, blockSize, blockSize);
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- Chart.js Logic ---
+        function initCharts() {
+            // Growth Chart
+            const ctxGrowth = document.getElementById('growthChart').getContext('2d');
+            growthChartInstance = new Chart(ctxGrowth, {
+                type: 'line',
+                data: {
+                    labels: ['2020', '2025', '2030', '2035', '2040'],
+                    datasets: [{
+                        label: 'Resolution (Pixels)',
+                        data: [60, 100, 500, 2000, 10000], // Exponential growth logic for Bionic Vision
+                        borderColor: '#52796f',
+                        backgroundColor: 'rgba(82, 121, 111, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            type: 'logarithmic',
+                            title: { display: true, text: 'Pixel Count (Log Scale)' },
+                            grid: { color: '#e7e5e4' }
+                        },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + ' Pixels';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Utility Chart
+            const ctxUtility = document.getElementById('utilityChart').getContext('2d');
+            utilityChartInstance = new Chart(ctxUtility, {
+                type: 'bar',
+                data: {
+                    labels: ['Peripheral Loss', 'Macular Degen.', 'Cortical Damage', 'Retinal Tear'],
+                    datasets: [
+                        {
+                            label: 'Standard Diagnosis Accuracy',
+                            data: [75, 80, 60, 85],
+                            backgroundColor: '#d6d3d1'
+                        },
+                        {
+                            label: 'Neural Monitor Accuracy',
+                            data: [95, 98, 92, 99],
+                            backgroundColor: '#52796f'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: { display: true, text: 'Accuracy (%)' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function updateCharts() {
+            // Logic to subtly change chart data presentation based on mode
+            // For this specific conceptual app, the charts stay relatively static to show the overview,
+            // but we highlight different datasets or change colors.
+            
+            const color = state.mode === 'input' ? '#52796f' : '#57534e'; // Sage vs Stone
+            
+            // Update Growth Chart Color
+            growthChartInstance.data.datasets[0].borderColor = color;
+            growthChartInstance.data.datasets[0].backgroundColor = state.mode === 'input' ? 'rgba(82, 121, 111, 0.1)' : 'rgba(87, 83, 78, 0.1)';
+            
+            // Update Growth Chart Data Context
+            if(state.mode === 'input') {
+                growthChartInstance.data.datasets[0].label = 'Bionic Eye Resolution (Pixels)';
+                growthChartInstance.data.datasets[0].data = [60, 100, 500, 2000, 10000];
+            } else {
+                growthChartInstance.data.datasets[0].label = 'Decoder Bandwidth (Mbps)';
+                growthChartInstance.data.datasets[0].data = [1, 5, 20, 100, 1000]; // Bandwidth growth
+            }
+            growthChartInstance.update();
+        }
+
+    </script>
+</body>
+</html>
